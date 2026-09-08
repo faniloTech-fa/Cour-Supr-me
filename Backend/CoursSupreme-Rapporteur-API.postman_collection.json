@@ -1,0 +1,474 @@
+{
+    "info": {
+        "name": "CoursSuprême - Rapporteur API",
+        "description": "🔐 Collection complète pour tester la Rapporteur API\n\n✅ RÔLE REQUIS: PPCS\n\nTous les endpoints Rapporteur sont réservés exclusivement aux utilisateurs avec le rôle 'PPCS'.\n\nAutres rôles: Greffier, Greffier En Chef, Rapporteur n'ont pas accès à ces endpoints.\n\nInclut: CRUD, Recherche, Statistiques, Top Rapporteurs, Bordereaux assignés\nAuthentication: JWT Bearer Token\nMiddleware: auth:api + role.ppcs",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "version": "1.0.0"
+    },
+    "item": [
+        {
+            "name": "Rapporteur - CRUD",
+            "description": "🔐 Rôle requis: PPCS\n\nOperations CRUD (Create, Read, Update, Delete) sur les rapporteurs. Accès réservé aux utilisateurs PPCS.",
+            "item": [
+                {
+                    "name": "Créer un rapporteur",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                                    "pm.test('Rapporteur créé avec ID', function () { pm.expect(pm.response.json()).to.have.property('id'); });",
+                                    "pm.environment.set('rapporteur_id', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/rapporteurs",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nom_rapporteur\": \"Jean Dupont\",\n  \"nom_designateur\": \"Direction Générale\",\n  \"photo_rapporteur\": \"https://example.com/photo.jpg\",\n  \"im_rapporteur\": \"IM-2025-001\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Récupérer tous les rapporteurs",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/rapporteurs",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Récupérer un rapporteur",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/rapporteurs/{{rapporteur_id}}",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Mettre à jour un rapporteur",
+                    "request": {
+                        "method": "PUT",
+                        "url": "{{base_url}}/api/rapporteurs/{{rapporteur_id}}",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nom_rapporteur\": \"Jean Dupont (Mis à jour)\",\n  \"nom_designateur\": \"Direction Générale - Mise à jour\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Supprimer un rapporteur",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{base_url}}/api/rapporteurs/{{rapporteur_id}}",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Rapporteur - Recherche & Filtrage",
+            "description": "🔐 Rôle requis: PPCS\n\nRecherche et filtrage avancés. Accès réservé aux utilisateurs PPCS.",
+            "item": [
+                {
+                    "name": "Rechercher des rapporteurs",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/rapporteurs/search?query=Jean&per_page=10",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "rapporteurs", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "Jean"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Rapporteurs avec le plus de bordereaux (Top)",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/rapporteurs/top?limit=5",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "rapporteurs", "top"],
+                            "query": [
+                                {
+                                    "key": "limit",
+                                    "value": "5"
+                                }
+                            ]
+                        },
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Rapporteur - Bordereaux",
+            "description": "🔐 Rôle requis: PPCS\n\nGestion des bordereaux assignés aux rapporteurs. Accès réservé aux utilisateurs PPCS.",
+            "item": [
+                {
+                    "name": "Bordereaux assignés à un rapporteur",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/rapporteurs/{{rapporteur_id}}/bordereaux",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Rapporteur - Statistiques",
+            "description": "🔐 Rôle requis: PPCS\n\nStatistiques sur les rapporteurs. Accès réservé aux utilisateurs PPCS.",
+            "item": [
+                {
+                    "name": "Récupérer les statistiques",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Stats contient total', function () { pm.expect(pm.response.json()).to.have.property('total'); });",
+                                    "pm.test('Stats contient with_bordereaux', function () { pm.expect(pm.response.json()).to.have.property('with_bordereaux'); });",
+                                    "pm.test('Stats contient bordereaux_total', function () { pm.expect(pm.response.json()).to.have.property('bordereaux_total'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/rapporteurs/stats",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "📋 DOCUMENTATION",
+            "description": "Informations de référence sur l'API Rapporteur",
+            "item": [
+                {
+                    "name": "Propriétés d'un Rapporteur",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/rapporteurs",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    },
+                    "description": "Un rapporteur a les propriétés suivantes:\n- `id`: integer, primary key\n- `nom_rapporteur`: string (ex: Jean Dupont)\n- `nom_designateur`: string, nullable (ex: Direction Générale)\n- `photo_rapporteur`: string, nullable (ex: URL de photo)\n- `im_rapporteur`: string, nullable (ex: IM-2025-001)\n- `created_at`: timestamp\n- `updated_at`: timestamp\n\nRelations:\n- `bordereaux`: hasMany(BordereauEnvoi)"
+                },
+                {
+                    "name": "Attributs Recherchables",
+                    "description": "L'endpoint de recherche cherche dans les attributs suivants:\n- `nom_rapporteur` (case-insensitive)\n- `im_rapporteur` (case-insensitive)\n\nExemple:\n- GET /api/rapporteurs/search?query=Jean → trouve tous les rapporteurs avec 'Jean' dans le nom\n- GET /api/rapporteurs/search?query=IM-2025 → trouve les rapporteurs avec 'IM-2025' dans l'IM"
+                },
+                {
+                    "name": "Statistiques Disponibles",
+                    "description": "L'endpoint de statistiques retourne:\n- `total`: Nombre total de rapporteurs\n- `with_bordereaux`: Nombre de rapporteurs avec au moins un bordereau assigné\n- `bordereaux_total`: Nombre total de bordereaux assignés à tous les rapporteurs"
+                }
+            ]
+        },
+        {
+            "name": "🧪 TEST - Workflow Complet",
+            "description": "Workflow complet de test avec 8 étapes",
+            "item": [
+                {
+                    "name": "ÉTAPE 1 - Créer un Premier Rapporteur",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                                    "pm.test('Rapporteur créé avec ID', function () { pm.expect(pm.response.json()).to.have.property('id'); });",
+                                    "pm.environment.set('rapporteur_id', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/rapporteurs",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nom_rapporteur\": \"Jean Dupont\",\n  \"nom_designateur\": \"Direction Générale\",\n  \"photo_rapporteur\": \"https://example.com/jean-dupont.jpg\",\n  \"im_rapporteur\": \"IM-2025-001\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "ÉTAPE 2 - Créer un Deuxième Rapporteur",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/rapporteurs",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nom_rapporteur\": \"Marie Martin\",\n  \"nom_designateur\": \"Département Juridique\",\n  \"photo_rapporteur\": \"https://example.com/marie-martin.jpg\",\n  \"im_rapporteur\": \"IM-2025-002\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "ÉTAPE 3 - Créer un Troisième Rapporteur",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/rapporteurs",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nom_rapporteur\": \"Pierre Bernard\",\n  \"nom_designateur\": \"Équipe Technique\",\n  \"photo_rapporteur\": \"https://example.com/pierre-bernard.jpg\",\n  \"im_rapporteur\": \"IM-2025-003\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "ÉTAPE 4 - Récupérer tous les rapporteurs",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Réponse contient au moins 3 rapporteurs', function () { pm.expect(pm.response.json().data.length).to.be.at.least(3); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/rapporteurs",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "ÉTAPE 5 - Récupérer un rapporteur spécifique",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Rapporteur a un ID', function () { pm.expect(pm.response.json()).to.have.property('id'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/rapporteurs/{{rapporteur_id}}",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "ÉTAPE 6 - Mettre à jour un rapporteur",
+                    "request": {
+                        "method": "PUT",
+                        "url": "{{base_url}}/api/rapporteurs/{{rapporteur_id}}",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nom_designateur\": \"Direction Générale (Mise à jour)\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "ÉTAPE 7 - Rechercher des rapporteurs",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Résultats trouvés', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/rapporteurs/search?query=Jean&per_page=10",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "rapporteurs", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "Jean"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "ÉTAPE 8 - Vérifier les Statistiques",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Stats contient total', function () { pm.expect(pm.response.json().total).to.be.a('number'); });",
+                                    "pm.test('Stats contient with_bordereaux', function () { pm.expect(pm.response.json().with_bordereaux).to.be.a('number'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/rapporteurs/stats",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000",
+            "type": "string"
+        },
+        {
+            "key": "jwt_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "rapporteur_id",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}

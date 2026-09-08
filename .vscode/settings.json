@@ -1,0 +1,5 @@
+{
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.tabs.defaultIcon": "terminal-powershell",
+  "commentTranslate.targetLanguage": "fr"
+}

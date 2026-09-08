@@ -1,0 +1,231 @@
+/* ============================================
+   FOOTER - MODERN DESIGN
+   ============================================ */
+
+.footer {
+  position: fixed;
+  left: var(--sidebar-width);
+  right: 0;
+  bottom: 0;
+  height: 48px; /* reduced height */
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem; /* less horizontal padding */
+  flex-shrink: 0;
+  z-index: var(--z-sticky);
+  transition:
+    left var(--transition-sidebar),
+    right var(--transition-sidebar);
+}
+
+.footer-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.5rem;
+}
+
+/* ============================================
+   LEFT SECTION
+   ============================================ */
+.footer-left {
+  display: flex;
+  align-items: center;
+}
+
+.footer-copyright {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.footer-copyright strong {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* ============================================
+   CENTER SECTION
+   ============================================ */
+.footer-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-tagline {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ============================================
+   RIGHT SECTION
+   ============================================ */
+.footer-right {
+  display: flex;
+  align-items: center;
+}
+
+.footer-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.4rem; /* smaller tappable area */
+  font-size: 0.72rem; /* slightly smaller text */
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-radius: 6px; /* smaller radius */
+  transition: all var(--transition-fast);
+  line-height: 1;
+}
+
+.footer-link:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.footer-link svg,
+.footer-icon {
+  width: 12px;
+  height: 12px;
+  color: var(--text-secondary);
+}
+
+/* ensure icons are visible on dark theme or high contrast */
+[data-theme="dark"] .footer-icon,
+.footer-link:hover .footer-icon {
+  color: var(--text-primary);
+}
+
+/* adjust footer when sidebar collapsed */
+.sidebar-collapsed .footer {
+  left: var(--sidebar-collapsed-width);
+}
+
+/* Ensure main content has bottom padding to avoid overlap */
+main {
+  padding-bottom: 48px;
+}
+
+/* ============================================
+   STATUS INDICATOR
+   ============================================ */
+.footer-status {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--text-muted);
+}
+
+.status-indicator.online {
+  background: var(--success-500);
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.1);
+  }
+}
+
+.status-text {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1024px) {
+  .footer-center {
+    display: none;
+  }
+  /* Match header behavior on medium screens */
+  .footer {
+    left: 0;
+  }
+
+  .sidebar-collapsed .footer {
+    left: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer {
+    flex-direction: column;
+    height: auto;
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+
+  .footer-content {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .footer-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .footer-link span {
+    display: none;
+  }
+
+  .footer-link svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Specific rules for the fanilo-modified footer icons */
+  .footer-nav-fanilo .footer-icon-fanilo,
+  .footer-nav-fanilo .footer-link .footer-icon-fanilo {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Desktop and default sizing for fanilo icons */
+  .footer-nav-fanilo .footer-icon-fanilo,
+  .footer-nav-fanilo .footer-link .footer-icon-fanilo {
+    width: 14px;
+    height: 14px;
+    color: var(--text-secondary);
+  }
+
+  [data-theme="dark"] .footer-nav-fanilo .footer-icon-fanilo,
+  .footer-nav-fanilo .footer-link:hover .footer-icon-fanilo {
+    color: var(--text-primary);
+  }
+  .footer-status {
+    display: flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-copyright {
+    text-align: center;
+  }
+}

@@ -1,0 +1,1584 @@
+{
+    "info": {
+        "name": "CoursSuprême - DossierPIL API",
+        "description": "🔐 API Collection pour tester les endpoints DossierPIL\n\n✅ RÔLE REQUIS: Greffier ou Greffier En Chef\n\nTous les endpoints DossierPIL sont réservés exclusivement aux utilisateurs avec le rôle 'Greffier' ou 'Greffier En Chef' (administrateur).\n\nAutres rôles: PPCS, Rapporteur n'ont pas accès à ces endpoints.\n\nAuthentication: JWT Bearer Token\nMiddleware: auth:api + role.greffier",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "DossierPIL - CRUD",
+            "description": "🔐 Rôle requis: Greffier\n\nOperations CRUD (Create, Read, Update, Delete) sur les dossiers PIL. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - GET Tous les dossiers",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil?per_page=15",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil"],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Récupère tous les dossiers PIL avec TOUS leurs complements associés (RequettePourvoi, MemoireAmpliatif, MemoireDefense, Rapport, DossierConnexe, Audiance)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Dossier par ID (Complet)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1"]
+                        },
+                        "description": "Récupère un dossier spécifique par son ID avec TOUS ses complements. Exemple réponse: {id, numero_dossier_pil, demandeur, ..., requette_pourvoi: {id, dossier_pil_id, date_depot_pourvoi, ...}, memoire_ampliatif: {...}, ...}"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - POST Créer Base DossierPIL",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_dossier_pil\": \"PIL-2025-001\",\n  \"demandeur\": \"Jean Dupont\",\n  \"nom_defendeurs\": \"Marie Martin\",\n  \"domicile_defendeurs\": \"123 Rue de Paris, 75001 Paris\",\n  \"decision_attaquee\": \"Jugement du 15 janvier 2024\",\n  \"juridiction_provenance\": \"Tribunal de Commerce\",\n  \"observation\": \"Dossier prioritaire\",\n  \"est_enroller\": false\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil"]
+                        },
+                        "description": "Crée un nouveau DossierPIL base sans type (Admin seulement). Retourne ID du dossier."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - POST Ajouter Complement RequettePourvoi à Dossier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date_depot_pourvoi\": \"2025-01-22\",\n  \"ref_notification_pourvoi\": \"REF-POURVOI-001\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/add-requette-pourvoi",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "add-requette-pourvoi"
+                            ]
+                        },
+                        "description": "Ajoute un complement RequettePourvoi à un DossierPIL existant (remplacer 1 par le DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - PUT Mettre à jour dossier",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"observation\": \"Mise à jour du dossier - Statut changé\",\n  \"demandeur\": \"Jean Dupont (modifié)\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1"]
+                        },
+                        "description": "Met à jour un dossier (Admin seulement)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "06 - DELETE Supprimer dossier",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1"]
+                        },
+                        "description": "Supprime un dossier (Admin seulement)"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "DossierPIL - Recherche & Filtrage",
+            "description": "🔐 Rôle requis: Greffier\n\nRecherche et filtrage avancés sur les dossiers PIL. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - GET Rechercher par Demandeur",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/search?query=dupont&per_page=10",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "dupont"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Recherche des dossiers par texte dans les attributs: numero_dossier_pil, demandeur, nom_defendeurs. Retourne: DossierPIL + tous les complements associés (sans timestamps)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Rechercher par Rapporteur",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/search?query=Bernard&per_page=10",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "Bernard"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Recherche des dossiers par nom de rapporteur (recherche dans les attributs du complement Rapport). Retourne: DossierPIL + complements dont Rapport avec nom_rapporteur contenant 'Bernard'"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - GET Filtrer par Dossiers Utilisateur",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/filter/user/1?per_page=15",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "filter",
+                                "user",
+                                "1"
+                            ],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Filtre les dossiers par utilisateur (ID utilisateur). Retourne: DossierPIL + tous les complements associés"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - GET Dossiers Enrôlés",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/enrolled?per_page=15",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "enrolled"],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Récupère les dossiers enrôlés. Retourne: DossierPIL + tous les complements associés (RequettePourvoi, MemoireAmpliatif, MemoireDefense, Rapport, DossierConnexe, Audiance)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - GET Rechercher par Date Audience",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/search?query=2025-02&per_page=10",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "2025-02"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Recherche des dossiers par date du complement Audiance (date_audience). Permet de trouver tous les dossiers avec audience en février 2025"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "06 - GET Rechercher Complements Specifiques",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/search?query=REF-AMP&per_page=10",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "REF-AMP"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Recherche des dossiers ayant un complement MemoireAmpliatif avec ref_notification_ampliatif contenant 'REF-AMP'. Retourne: DossierPIL complet avec tous ses complements"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "DossierPIL - Gestion Enrôlement",
+            "description": "🔐 Rôle requis: Greffier\n\nGestion de l'enrôlement des dossiers PIL. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - PATCH Enrôler dossier",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/enroll",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "enroll"]
+                        },
+                        "description": "Enrôle un dossier (Admin seulement)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - PATCH Dés-enrôler dossier",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/unenroll",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "unenroll"]
+                        },
+                        "description": "Dés-enrôle un dossier (Admin seulement)"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "📋 DOCUMENTATION - Structure des Réponses",
+            "item": [
+                {
+                    "name": "01 - Structure Réponse GET Dossier Complet",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1"]
+                        },
+                        "description": "EXEMPLE RÉPONSE:\n{\n  \"id\": 1,\n  \"numero_dossier_pil\": \"PIL-2025-001\",\n  \"demandeur\": \"Jean Dupont\",\n  \"nom_defendeurs\": \"Marie Martin\",\n  \"domicile_defendeurs\": \"123 Rue de Paris\",\n  \"decision_attaquee\": \"Jugement du 15 janvier 2024\",\n  \"juridiction_provenance\": \"Tribunal de Commerce\",\n  \"observation\": \"Dossier prioritaire\",\n  \"est_enroller\": false,\n  \"created_at\": \"2025-01-22T10:00:00Z\",\n  \"updated_at\": \"2025-01-22T10:00:00Z\",\n  \n  \"requette_pourvoi\": {\n    \"id\": 5,\n    \"dossier_pil_id\": 1,\n    \"date_depot_pourvoi\": \"2025-01-22\",\n    \"ref_notification_pourvoi\": \"REF-POURVOI-001\"\n  },\n  \n  \"memoire_ampliatif\": {\n    \"id\": 8,\n    \"dossier_pil_id\": 1,\n    \"date_depot_ampliatif\": \"2025-01-22\",\n    \"numero_depot_ampliatif\": \"AMP-001\",\n    \"ref_notification_ampliatif\": \"REF-AMP-001\"\n  },\n  \n  \"memoire_defense\": {\n    \"id\": 12,\n    \"dossier_pil_id\": 1,\n    \"expediteur\": \"Ministère de la Justice\",\n    \"date_depot_defense\": \"2025-01-22\",\n    \"numero_defense\": \"DEF-001\"\n  },\n  \n  \"rapport\": {\n    \"id\": 15,\n    \"dossier_pil_id\": 1,\n    \"date_designation_rapporteur\": \"2025-01-15\",\n    \"nom_rapporteur\": \"Maître Robert Durand\",\n    \"date_depot_rapporteur\": \"2025-01-20\",\n    \"numero_depot_rapporteur\": \"RAP-001\",\n    \"est_envoye_au_rapporteur\": false\n  },\n  \n  \"dossier_connexe\": {\n    \"id\": 20,\n    \"dossier_pil_id\": 1,\n    \"est_connexe\": true,\n    \"numero_dossier_connexe\": \"PIL-2025-002\",\n    \"ref_connexe\": \"CON-001\",\n    \"dispo_arret_connexe\": \"En cours\",\n    \"ref_rappel_connexe\": \"RAPPEL-001\"\n  },\n  \n  \"audiance\": {\n    \"id\": 25,\n    \"dossier_pil_id\": 1,\n    \"date_audience\": \"2025-02-15\",\n    \"ref_audience\": \"AUD-001\",\n    \"dispo_arret_audience\": \"Mise en délibéré\"\n  }\n}\n\nNOTA: Les timestamps (created_at, updated_at) ne sont présents QUE sur DossierPIL, pas sur les complements"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Recherche: Attributs Searchables",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/search?query=test",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "search"]
+                        },
+                        "description": "La recherche cherche dans TOUS ces attributs:\n\nDOSSIERPIL:\n- numero_dossier_pil\n- demandeur\n- nom_defendeurs\n\nREQUETTE_POURVOI (si exists):\n- date_depot_pourvoi\n- ref_notification_pourvoi\n\nMEMOIRE_AMPLIATIF (si exists):\n- date_depot_ampliatif\n- numero_depot_ampliatif\n- ref_notification_ampliatif\n\nMEMOIRE_DEFENSE (si exists):\n- expediteur\n- date_depot_defense\n- numero_defense\n\nRAPPORT (si exists):\n- nom_rapporteur\n- numero_depot_rapporteur\n\nDOSSIER_CONNEXE (si exists):\n- numero_dossier_connexe\n- ref_connexe\n- ref_rappel_connexe\n\nAUDIANCE (si exists):\n- date_audience\n- ref_audience\n- dispo_arret_audience"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Requête POST: Structure à Envoyer",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "ÉTAPE 1: Créer Base DossierPIL (SANS complements)\nPOST /api/dossiers-pil\n{\n  \"numero_dossier_pil\": \"PIL-2025-001\",\n  \"demandeur\": \"Jean Dupont\",\n  \"nom_defendeurs\": \"Marie Martin\",\n  \"domicile_defendeurs\": \"123 Rue de Paris, 75001 Paris\",\n  \"decision_attaquee\": \"Jugement du 15 janvier 2024\",\n  \"juridiction_provenance\": \"Tribunal de Commerce\",\n  \"observation\": \"Dossier prioritaire\",\n  \"est_enroller\": false\n}\n\nRéponde: ID du DossierPIL créé (ex: 1)\n\n---\n\nÉTAPE 2: Ajouter Complements (chacun séparément)\nPOST /api/dossiers-pil/1/add-requette-pourvoi\n{\n  \"date_depot_pourvoi\": \"2025-01-22\",\n  \"ref_notification_pourvoi\": \"REF-POURVOI-001\"\n}\n\nPOST /api/dossiers-pil/1/add-memoire-ampliatif\n{\n  \"date_depot_ampliatif\": \"2025-01-22\",\n  \"numero_depot_ampliatif\": \"AMP-001\",\n  \"ref_notification_ampliatif\": \"REF-AMP-001\"\n}\n\nETC... pour chaque complement"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil"]
+                        },
+                        "description": "Workflow complet pour créer un DossierPIL avec complements"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "DossierPIL - Statistiques",
+            "description": "🔐 Rôle requis: Greffier\n\nStatistiques sur les dossiers PIL. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - GET Statistiques",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/stats",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "stats"]
+                        },
+                        "description": "Récupère les statistiques complètes des dossiers. Exemple réponse:\n{\n  \"total_dossiers\": 150,\n  \"total_enrolled\": 45,\n  \"complements\": {\n    \"requette_pourvoi_count\": 42,\n    \"memoire_ampliatif_count\": 38,\n    \"memoire_defense_count\": 35,\n    \"rapport_count\": 40,\n    \"dossier_connexe_count\": 25,\n    \"audiance_count\": 30\n  }\n}"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "RequettePourvoi - Complements CRUD",
+            "description": "🔐 Rôle requis: Greffier\n\nGestion des compléments RequettePourvoi. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - POST Ajouter RequettePourvoi à Dossier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date_depot_pourvoi\": \"2025-01-22\",\n  \"ref_notification_pourvoi\": \"REF-POURVOI-001\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/add-requette-pourvoi",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "add-requette-pourvoi"
+                            ]
+                        },
+                        "description": "Ajoute un complement RequettePourvoi (remplacer 1 par DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Récupérer RequettePourvoi",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/requette-pourvoi",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "requette-pourvoi"
+                            ]
+                        },
+                        "description": "Récupère la RequettePourvoi d'un DossierPIL (404 si n'existe pas)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - PUT Modifier RequettePourvoi",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date_depot_pourvoi\": \"2025-01-23\",\n  \"ref_notification_pourvoi\": \"REF-POURVOI-002\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/requette-pourvoi",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "requette-pourvoi"
+                            ]
+                        },
+                        "description": "Met à jour la RequettePourvoi d'un DossierPIL"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - DELETE Supprimer RequettePourvoi",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/requette-pourvoi",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "requette-pourvoi"
+                            ]
+                        },
+                        "description": "Supprime la RequettePourvoi d'un DossierPIL"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "MemoireAmpliatif - Complements CRUD",
+            "description": "🔐 Rôle requis: Greffier\n\nGestion des compléments MemoireAmpliatif. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - POST Ajouter MemoireAmpliatif à Dossier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date_depot_ampliatif\": \"2025-01-22\",\n  \"numero_depot_ampliatif\": \"AMP-001\",\n  \"ref_notification_ampliatif\": \"REF-AMP-001\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/add-memoire-ampliatif",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "add-memoire-ampliatif"
+                            ]
+                        },
+                        "description": "Ajoute un complement MemoireAmpliatif (remplacer 1 par DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Récupérer MemoireAmpliatif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/memoire-ampliatif",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "memoire-ampliatif"
+                            ]
+                        },
+                        "description": "Récupère le MemoireAmpliatif d'un DossierPIL (404 si n'existe pas)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - PUT Modifier MemoireAmpliatif",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date_depot_ampliatif\": \"2025-01-23\",\n  \"numero_depot_ampliatif\": \"AMP-002\",\n  \"ref_notification_ampliatif\": \"REF-AMP-002\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/memoire-ampliatif",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "memoire-ampliatif"
+                            ]
+                        },
+                        "description": "Met à jour le MemoireAmpliatif d'un DossierPIL"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - DELETE Supprimer MemoireAmpliatif",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/memoire-ampliatif",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "memoire-ampliatif"
+                            ]
+                        },
+                        "description": "Supprime le MemoireAmpliatif d'un DossierPIL"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "MemoireDefense - Complements CRUD",
+            "description": "🔐 Rôle requis: Greffier\n\nGestion des compléments MemoireDefense. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - POST Ajouter MemoireDefense à Dossier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"expediteur\": \"Ministère de la Justice\",\n  \"date_depot_defense\": \"2025-01-22\",\n  \"numero_defense\": \"DEF-001\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/add-memoire-defense",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "add-memoire-defense"
+                            ]
+                        },
+                        "description": "Ajoute un complement MemoireDefense (remplacer 1 par DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Récupérer MemoireDefense",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/memoire-defense",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "memoire-defense"
+                            ]
+                        },
+                        "description": "Récupère le MemoireDefense d'un DossierPIL (404 si n'existe pas)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - PUT Modifier MemoireDefense",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"expediteur\": \"Ministère de la Justice (Modifié)\",\n  \"date_depot_defense\": \"2025-01-23\",\n  \"numero_defense\": \"DEF-002\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/memoire-defense",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "memoire-defense"
+                            ]
+                        },
+                        "description": "Met à jour le MemoireDefense d'un DossierPIL"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - DELETE Supprimer MemoireDefense",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/memoire-defense",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "memoire-defense"
+                            ]
+                        },
+                        "description": "Supprime le MemoireDefense d'un DossierPIL"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Rapport - Complements CRUD",
+            "description": "🔐 Rôle requis: Greffier\n\nGestion des compléments Rapport. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - POST Ajouter Rapport à Dossier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date_designation_rapporteur\": \"2025-01-15\",\n  \"nom_rapporteur\": \"Maître Robert Durand\",\n  \"date_depot_rapporteur\": \"2025-01-20\",\n  \"numero_depot_rapporteur\": \"RAP-001\",\n  \"est_envoye_au_rapporteur\": false\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/add-rapport",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "add-rapport"]
+                        },
+                        "description": "Ajoute un complement Rapport (remplacer 1 par DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Récupérer Rapport",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/rapport",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "rapport"]
+                        },
+                        "description": "Récupère le Rapport d'un DossierPIL (404 si n'existe pas)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - PUT Modifier Rapport",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date_designation_rapporteur\": \"2025-01-16\",\n  \"nom_rapporteur\": \"Maître Sophie Bernard\",\n  \"date_depot_rapporteur\": \"2025-01-21\",\n  \"numero_depot_rapporteur\": \"RAP-002\",\n  \"est_envoye_au_rapporteur\": true\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/rapport",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "rapport"]
+                        },
+                        "description": "Met à jour le Rapport d'un DossierPIL"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - DELETE Supprimer Rapport",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/rapport",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "rapport"]
+                        },
+                        "description": "Supprime le Rapport d'un DossierPIL"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "DossierConnexe - Complements CRUD",
+            "description": "🔐 Rôle requis: Greffier\n\nGestion des compléments DossierConnexe. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - POST Ajouter DossierConnexe à Dossier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"est_connexe\": true,\n  \"numero_dossier_connexe\": \"PIL-2025-002\",\n  \"ref_connexe\": \"CON-001\",\n  \"dispo_arret_connexe\": \"En cours\",\n  \"ref_rappel_connexe\": \"RAPPEL-001\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/add-dossier-connexe",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "add-dossier-connexe"
+                            ]
+                        },
+                        "description": "Ajoute un complement DossierConnexe (remplacer 1 par DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Récupérer DossierConnexe",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/dossier-connexe",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "dossier-connexe"
+                            ]
+                        },
+                        "description": "Récupère le DossierConnexe d'un DossierPIL (404 si n'existe pas)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - PUT Modifier DossierConnexe",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"est_connexe\": true,\n  \"numero_dossier_connexe\": \"PIL-2025-003\",\n  \"ref_connexe\": \"CON-002\",\n  \"dispo_arret_connexe\": \"Jugé\",\n  \"ref_rappel_connexe\": \"RAPPEL-002\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/dossier-connexe",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "dossier-connexe"
+                            ]
+                        },
+                        "description": "Met à jour le DossierConnexe d'un DossierPIL"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - DELETE Supprimer DossierConnexe",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/dossier-connexe",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "dossiers-pil",
+                                "1",
+                                "dossier-connexe"
+                            ]
+                        },
+                        "description": "Supprime le DossierConnexe d'un DossierPIL"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Audiance - Complements CRUD",
+            "description": "🔐 Rôle requis: Greffier\n\nGestion des compléments Audiance. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - POST Ajouter Audiance à Dossier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date_audience\": \"2025-02-15\",\n  \"ref_audience\": \"AUD-001\",\n  \"dispo_arret_audience\": \"Mise en délibéré\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/add-audience",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "add-audience"]
+                        },
+                        "description": "Ajoute un complement Audiance (remplacer 1 par DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Récupérer Audiance",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/audience",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "audience"]
+                        },
+                        "description": "Récupère l'Audiance d'un DossierPIL (404 si n'existe pas)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - PUT Modifier Audiance",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date_audience\": \"2025-02-20\",\n  \"ref_audience\": \"AUD-002\",\n  \"dispo_arret_audience\": \"Jugement rendu\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/audience",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "audience"]
+                        },
+                        "description": "Met à jour l'Audiance d'un DossierPIL"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - DELETE Supprimer Audiance",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil/1/audience",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil", "1", "audience"]
+                        },
+                        "description": "Supprime l'Audiance d'un DossierPIL"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "TEST - Vérifier Authorization",
+            "item": [
+                {
+                    "name": "❌ Non-Admin: POST Créer dossier (403)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{non_admin_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"type\": \"RequettePourvoi\",\n  \"numero_dossier_pil\": \"PIL-TEST-001\",\n  \"demandeur\": \"Test\",\n  \"nom_defendeurs\": \"Test\",\n  \"domicile_defendeurs\": \"Test\",\n  \"decision_attaquee\": \"Test\",\n  \"juridiction_provenance\": \"Test\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil"]
+                        },
+                        "description": "Test: Non-admin essaie de créer un dossier (devrait retourner 403)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "✅ Admin: POST Créer dossier (201)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"type\": \"RequettePourvoi\",\n  \"numero_dossier_pil\": \"PIL-TEST-002\",\n  \"demandeur\": \"Admin Test\",\n  \"nom_defendeurs\": \"Test\",\n  \"domicile_defendeurs\": \"Test\",\n  \"decision_attaquee\": \"Test\",\n  \"juridiction_provenance\": \"Test\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil"]
+                        },
+                        "description": "Test: Admin crée un dossier avec succès"
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000"
+        },
+        {
+            "key": "jwt_token",
+            "value": "your_jwt_token_here",
+            "type": "string"
+        },
+        {
+            "key": "admin_token",
+            "value": "admin_jwt_token_here",
+            "type": "string"
+        },
+        {
+            "key": "non_admin_token",
+            "value": "non_admin_jwt_token_here",
+            "type": "string"
+        }
+    ]
+}

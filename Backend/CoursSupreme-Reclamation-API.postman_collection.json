@@ -1,0 +1,621 @@
+{
+    "info": {
+        "name": "CoursSuprême - Reclamation API",
+        "description": "🔐 API Collection pour tester les endpoints Reclamation\n\n✅ RÔLE REQUIS: Greffier ou Greffier En Chef\n\nTous les endpoints Reclamation sont réservés exclusivement aux utilisateurs avec le rôle 'Greffier' ou 'Greffier En Chef' (administrateur).\n\nAutres rôles: PPCS, Rapporteur n'ont pas accès à ces endpoints.\n\nAuthentication: JWT Bearer Token\nMiddleware: auth:api + role.greffier",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Reclamation - CRUD",
+            "description": "🔐 Rôle requis: Greffier\n\nOperations CRUD (Create, Read, Update, Delete) sur les réclamations. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - GET Toutes les réclamations",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations?per_page=15",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations"],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Récupère toutes les réclamations avec pagination. Chaque réclamation inclut son DossierPIL associé"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Réclamation par ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations", "1"]
+                        },
+                        "description": "Récupère une réclamation spécifique par ID avec son DossierPIL associé"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - POST Créer une réclamation",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_reclamation\": \"REC-2025-001\",\n  \"destinataire\": \"Ministère de la Justice\",\n  \"url_fichier_reclamation\": \"/storage/reclamations/rec-001.pdf\",\n  \"dossier_pil_id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations"]
+                        },
+                        "description": "Crée une nouvelle réclamation associée à un DossierPIL. Le numero_reclamation doit être unique"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - PUT Mettre à jour une réclamation",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_reclamation\": \"REC-2025-001-MODIFIED\",\n  \"destinataire\": \"Ministère de la Justice (Modifié)\",\n  \"url_fichier_reclamation\": \"/storage/reclamations/rec-001-v2.pdf\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations", "1"]
+                        },
+                        "description": "Met à jour les informations d'une réclamation existante"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - DELETE Supprimer une réclamation",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations", "1"]
+                        },
+                        "description": "Supprime une réclamation (Admin seulement)"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Reclamation - Recherche & Filtrage",
+            "description": "🔐 Rôle requis: Greffier\n\nRecherche et filtrage avancés sur les réclamations. Accès réservé aux Greffiers.",
+            "item": [
+                {
+                    "name": "01 - GET Réclamations par DossierPIL",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers/1/reclamations",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers", "1", "reclamations"]
+                        },
+                        "description": "Récupère toutes les réclamations associées à un DossierPIL spécifique (remplacer 1 par le DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Rechercher par Numéro",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/search?query=REC-2025&per_page=10",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "REC-2025"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Recherche les réclamations par numéro (cherche dans numero_reclamation)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - GET Rechercher par Destinataire",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/search?query=Ministère&per_page=10",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "Ministère"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Recherche les réclamations par destinataire (cherche dans destinataire)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - GET Filtrer par Destinataire",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/filter/destinataire?destinataire=Ministère&per_page=15",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "reclamations",
+                                "filter",
+                                "destinataire"
+                            ],
+                            "query": [
+                                {
+                                    "key": "destinataire",
+                                    "value": "Ministère"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Filtre les réclamations par destinataire spécifique"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "description": "🔐 Rôle requis: Greffier\n\nStatistiques sur les réclamations. Accès réservé aux Greffiers.",
+            "name": "Reclamation - Statistiques",
+            "item": [
+                {
+                    "name": "01 - GET Total des réclamations",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/stats",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations", "stats"]
+                        },
+                        "description": "Récupère les statistiques globales des réclamations (total count)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Réclamations par DossierPIL (statistiques)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/stats/by-dossier",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "reclamations",
+                                "stats",
+                                "by-dossier"
+                            ]
+                        },
+                        "description": "Récupère le nombre de réclamations par DossierPIL"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "📋 DOCUMENTATION - Structure des Réponses",
+            "item": [
+                {
+                    "name": "01 - Structure Réponse GET Réclamation Complète",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations", "1"]
+                        },
+                        "description": "EXEMPLE RÉPONSE:\n{\n  \"id\": 1,\n  \"numero_reclamation\": \"REC-2025-001\",\n  \"destinataire\": \"Ministère de la Justice\",\n  \"url_fichier_reclamation\": \"/storage/reclamations/rec-001.pdf\",\n  \"dossier_pil_id\": 1,\n  \"created_at\": \"2025-01-23T10:00:00Z\",\n  \"updated_at\": \"2025-01-23T10:00:00Z\",\n  \n  \"dossierPIL\": {\n    \"id\": 1,\n    \"numero_dossier_pil\": \"PIL-2025-001\",\n    \"demandeur\": \"Jean Dupont\",\n    \"nom_defendeurs\": \"Marie Martin\",\n    \"domicile_defendeurs\": \"123 Rue de Paris\",\n    \"decision_attaquee\": \"Jugement du 15 janvier 2024\",\n    \"juridiction_provenance\": \"Tribunal de Commerce\",\n    \"observation\": \"Dossier prioritaire\",\n    \"est_enroller\": false,\n    \"created_at\": \"2025-01-22T10:00:00Z\",\n    \"updated_at\": \"2025-01-22T10:00:00Z\"\n  }\n}\n\nNOTA: La relation dossierPIL est incluse automatiquement"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Recherche: Attributs Searchables",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations/search?query=test",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations", "search"]
+                        },
+                        "description": "La recherche cherche dans ces attributs:\n\nRECLAMATION:\n- numero_reclamation\n- destinataire\n\nExemples:\nquery=REC-2025     → Cherche dans numero_reclamation\nquery=Ministère    → Cherche dans destinataire\nquery=Paris        → Cherche dans destinataire"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Requête POST: Structure à Envoyer",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "CRÉER UNE RÉCLAMATION:\nPOST /api/reclamations\n{\n  \"numero_reclamation\": \"REC-2025-001\",      // ✅ REQUIRED - unique\n  \"destinataire\": \"Ministère de la Justice\",  // ✅ REQUIRED\n  \"url_fichier_reclamation\": \"/storage/...\",  // ❌ OPTIONAL\n  \"dossier_pil_id\": 1                         // ✅ REQUIRED - exists:dossiers_pil\n}\n\nRéponde: Réclamation créée avec ID\n\n---\n\nRECHERCHER:\nGET /api/reclamations/search?query=REC-2025&per_page=10\n→ Retourne liste paginée avec DossierPIL\n\n---\n\nPAR DOSSIER:\nGET /api/dossiers/{dossierId}/reclamations\n→ Retourne toutes les réclamations d'un dossier"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations"]
+                        },
+                        "description": "Workflow complet pour créer et rechercher des réclamations"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "🧪 TEST - Workflow Complet",
+            "item": [
+                {
+                    "name": "01 - ÉTAPE 1: Créer un DossierPIL",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_dossier_pil\": \"PIL-TEST-REC-2025\",\n  \"demandeur\": \"Test Reclamation\",\n  \"nom_defendeurs\": \"Défendeur Test\",\n  \"domicile_defendeurs\": \"Paris, France\",\n  \"decision_attaquee\": \"Jugement Test\",\n  \"juridiction_provenance\": \"Tribunal Test\",\n  \"observation\": \"Dossier de test pour réclamations\",\n  \"est_enroller\": false\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil"]
+                        },
+                        "description": "Crée un nouveau DossierPIL pour la démonstration. Note: ID retourné à utiliser à l'étape 2"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - ÉTAPE 2: Ajouter une Réclamation au Dossier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_reclamation\": \"REC-TEST-2025-001\",\n  \"destinataire\": \"Cour d'Appel de Paris\",\n  \"url_fichier_reclamation\": \"/storage/reclamations/test-rec-001.pdf\",\n  \"dossier_pil_id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations"]
+                        },
+                        "description": "Ajoute une réclamation au DossierPIL créé à l'étape 1. Remplacer dossier_pil_id par le bon ID"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - ÉTAPE 3: Récupérer les Réclamations du Dossier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers/1/reclamations",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers", "1", "reclamations"]
+                        },
+                        "description": "Récupère toutes les réclamations du DossierPIL (remplacer 1 par le DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - ÉTAPE 4: Ajouter une 2e Réclamation",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_reclamation\": \"REC-TEST-2025-002\",\n  \"destinataire\": \"Procureur de la République\",\n  \"url_fichier_reclamation\": \"/storage/reclamations/test-rec-002.pdf\",\n  \"dossier_pil_id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/reclamations",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "reclamations"]
+                        },
+                        "description": "Ajoute une 2e réclamation au même dossier pour tester les multiples réclamations"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - ÉTAPE 5: Vérifier les Réclamations (x2)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers/1/reclamations",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers", "1", "reclamations"]
+                        },
+                        "description": "Vérifier que les 2 réclamations sont maintenant associées au dossier"
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000"
+        },
+        {
+            "key": "jwt_token",
+            "value": "your_jwt_token_here",
+            "type": "string"
+        }
+    ]
+}

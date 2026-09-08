@@ -1,0 +1,575 @@
+{
+    "info": {
+        "name": "CoursSuprême - Bordereau Envoi API",
+        "description": "🔐 Collection complète pour tester la Bordereau Envoi API\n\n✅ RÔLES REQUIS: Greffier, Greffier En Chef, PPCS\n\nTous les endpoints Bordereau sont réservés exclusivement aux utilisateurs avec les rôles 'Greffier', 'Greffier En Chef' ou 'PPCS'.\n\nAutres rôles: Rapporteur n'a pas accès à ces endpoints.\n\nInclut: CRUD, Recherche, Signature GEC, Envoi PPCS, Rapporteur, Statistiques\nAuthentication: JWT Bearer Token\nMiddleware: auth:api + role.greffiers.ppcs",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "version": "1.0.0"
+    },
+    "item": [
+        {
+            "name": "Bordereau - CRUD",
+            "description": "🔐 Rôles requis: Greffier, Greffier En Chef, PPCS\n\nOperations CRUD (Create, Read, Update, Delete) sur les bordereaux. Accès réservé aux Greffiers et PPCS.",
+            "item": [
+                {
+                    "name": "Créer un bordereau",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                                    "pm.test('Bordereau créé avec ID', function () { pm.expect(pm.response.json()).to.have.property('id'); });",
+                                    "pm.test('Numero bordereau correcte', function () { pm.expect(pm.response.json().numero_bordereau).to.equal(pm.environment.get('bordereau_numero')); });",
+                                    "pm.environment.set('bordereau_id', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/bordereaux",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_bordereau\": \"BD-2025-001\",\n  \"rang\": 1,\n  \"designation\": \"Document Principal\",\n  \"nombre\": 5,\n  \"observation\": \"Bordereau contenant les documents principaux du dossier\",\n  \"dossier_pil_id\": \"{{dossier_id}}\",\n  \"rapporteur_id\": null,\n  \"notification_id\": null\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Récupérer tous les bordereaux",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/bordereaux",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Récupérer un bordereau",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/bordereaux/{{bordereau_id}}",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Mettre à jour un bordereau",
+                    "request": {
+                        "method": "PUT",
+                        "url": "{{base_url}}/api/bordereaux/{{bordereau_id}}",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"designation\": \"Document Principal (Mis à jour)\",\n  \"nombre\": 10,\n  \"observation\": \"Observation mise à jour\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Supprimer un bordereau",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{base_url}}/api/bordereaux/{{bordereau_id}}",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Bordereau - Recherche & Filtrage",
+            "description": "🔐 Rôles requis: Greffier, Greffier En Chef, PPCS\n\nRecherche et filtrage avancés sur les bordereaux. Accès réservé aux Greffiers et PPCS.",
+            "item": [
+                {
+                    "name": "Rechercher des bordereaux",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/bordereaux/search?query=BD-2025&per_page=10",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "bordereaux", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "BD-2025"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Bordereaux signés par GEC",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/bordereaux/signer",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Bordereaux envoyés PPCS",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/bordereaux/envoye",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Bordereaux d'un dossier",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/dossiers/{{dossier_id}}/bordereaux",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Bordereau - Signature & Envoi",
+            "description": "🔐 Rôles requis: Greffier, Greffier En Chef, PPCS\n\nGestion du workflow de signature et envoi. Accès réservé aux Greffiers et PPCS.",
+            "item": [
+                {
+                    "name": "Signer un bordereau (GEC)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Bordereau signé', function () { pm.expect(pm.response.json().bordereau.est_signer_gec).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{base_url}}/api/bordereaux/{{bordereau_id}}/signer-gec",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "Envoyer un bordereau (PPCS)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Bordereau envoyé', function () { pm.expect(pm.response.json().bordereau.est_envoye_ppcs).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{base_url}}/api/bordereaux/{{bordereau_id}}/envoyer-ppcs",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Bordereau - Rapporteur",
+            "description": "🔐 Rôles requis: Greffier, Greffier En Chef, PPCS\n\nGestion des rapporteurs assignés. Accès réservé aux Greffiers et PPCS.",
+            "item": [
+                {
+                    "name": "Assigner un rapporteur",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{base_url}}/api/bordereaux/{{bordereau_id}}/assigner-rapporteur",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"rapporteur_id\": 1\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Bordereau - Statistiques",
+            "description": "🔐 Rôles requis: Greffier, Greffier En Chef, PPCS\n\nStatistiques sur les bordereaux. Accès réservé aux Greffiers et PPCS.",
+            "item": [
+                {
+                    "name": "Récupérer les statistiques",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Stats contient total', function () { pm.expect(pm.response.json()).to.have.property('total'); });",
+                                    "pm.test('Stats contient signed_gec', function () { pm.expect(pm.response.json()).to.have.property('signed_gec'); });",
+                                    "pm.test('Stats contient sent_ppcs', function () { pm.expect(pm.response.json()).to.have.property('sent_ppcs'); });",
+                                    "pm.test('Stats contient with_rapporteur', function () { pm.expect(pm.response.json()).to.have.property('with_rapporteur'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/bordereaux/stats",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "📋 DOCUMENTATION",
+            "description": "Informations de référence sur l'API Bordereau",
+            "item": [
+                {
+                    "name": "Propriétés d'un Bordereau",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/bordereaux",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    },
+                    "description": "Un bordereau a les propriétés suivantes:\n- `id`: integer, primary key\n- `numero_bordereau`: string, unique (ex: BD-2025-001)\n- `rang`: integer (ex: 1, 2, 3...)\n- `designation`: string (ex: Document Principal)\n- `nombre`: integer (ex: 5, 10...)\n- `observation`: text, nullable\n- `est_signer_gec`: boolean (default: false)\n- `est_envoye_ppcs`: boolean (default: false)\n- `url_fichier_bordereau`: string, nullable\n- `dossier_pil_id`: foreign key to dossiers_pil\n- `rapporteur_id`: foreign key to rapporteurs, nullable\n- `notification_id`: foreign key to notifications, nullable\n- `created_at`: timestamp\n- `updated_at`: timestamp"
+                },
+                {
+                    "name": "Statuts du Bordereau",
+                    "description": "Un bordereau peut avoir les statuts suivants:\n\n1. **Non signé** (est_signer_gec = false)\n   - État initial\n   - En attente de signature par le GEC\n\n2. **Signé par GEC** (est_signer_gec = true)\n   - Bordereau signé par l'équipe GEC\n   - Prêt à être envoyé via PPCS\n\n3. **Envoyé PPCS** (est_envoye_ppcs = true)\n   - Envoyé via le système PPCS\n   - Transmission vers les tiers\n\n4. **Avec Rapporteur** (rapporteur_id IS NOT NULL)\n   - Assigné à un rapporteur spécifique\n   - Peut être signé ET envoyé"
+                },
+                {
+                    "name": "Attributs Recherchables",
+                    "description": "L'endpoint de recherche cherche dans les attributs suivants:\n- `numero_bordereau` (case-insensitive)\n- `designation` (case-insensitive)\n\nExemple:\n- GET /api/bordereaux/search?query=BD-2025 → trouve tous les bordereaux commençant par 'BD-2025'\n- GET /api/bordereaux/search?query=Document → trouve tous les bordereaux avec 'Document' dans la designation"
+                }
+            ]
+        },
+        {
+            "name": "🧪 TEST - Workflow Complet",
+            "description": "Workflow complet de test avec 8 étapes",
+            "item": [
+                {
+                    "name": "ÉTAPE 1 - Créer un DossierPIL",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                                    "pm.test('DossierPIL créé avec ID', function () { pm.expect(pm.response.json()).to.have.property('id'); });",
+                                    "pm.environment.set('dossier_id', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/dossiers-pil",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_dossier\": \"DOS-2025-001\",\n  \"statut_dossier\": \"enroule\",\n  \"type_dossier\": \"recours\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "ÉTAPE 2 - Créer un Premier Bordereau",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                                    "pm.test('Bordereau créé avec ID', function () { pm.expect(pm.response.json()).to.have.property('id'); });",
+                                    "pm.environment.set('bordereau_id', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/bordereaux",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_bordereau\": \"BD-2025-001\",\n  \"rang\": 1,\n  \"designation\": \"Documents Principaux\",\n  \"nombre\": 5,\n  \"observation\": \"Documents essentiels du dossier\",\n  \"dossier_pil_id\": \"{{dossier_id}}\",\n  \"rapporteur_id\": null,\n  \"notification_id\": null\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "ÉTAPE 3 - Récupérer les Bordereaux du Dossier",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Réponse est un array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/dossiers/{{dossier_id}}/bordereaux",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "ÉTAPE 4 - Signer le Bordereau (GEC)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Bordereau signé GEC', function () { pm.expect(pm.response.json().bordereau.est_signer_gec).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{base_url}}/api/bordereaux/{{bordereau_id}}/signer-gec",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "ÉTAPE 5 - Envoyer le Bordereau (PPCS)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Bordereau envoyé PPCS', function () { pm.expect(pm.response.json().bordereau.est_envoye_ppcs).to.be.true; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{base_url}}/api/bordereaux/{{bordereau_id}}/envoyer-ppcs",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "ÉTAPE 6 - Créer un Deuxième Bordereau",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{base_url}}/api/bordereaux",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_bordereau\": \"BD-2025-002\",\n  \"rang\": 2,\n  \"designation\": \"Documents Additionnels\",\n  \"nombre\": 3,\n  \"observation\": \"Documents additionnels et annexes\",\n  \"dossier_pil_id\": \"{{dossier_id}}\",\n  \"rapporteur_id\": null,\n  \"notification_id\": null\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "ÉTAPE 7 - Rechercher les Bordereaux",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Résultats trouvés', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/bordereaux/search?query=BD-2025&per_page=10",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "bordereaux", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "BD-2025"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "ÉTAPE 8 - Vérifier les Statistiques",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                                    "pm.test('Stats contient total', function () { pm.expect(pm.response.json().total).to.be.a('number'); });",
+                                    "pm.test('Stats contient signed_gec', function () { pm.expect(pm.response.json().signed_gec).to.be.a('number'); });",
+                                    "pm.test('Stats contient sent_ppcs', function () { pm.expect(pm.response.json().sent_ppcs).to.be.a('number'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/bordereaux/stats",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000",
+            "type": "string"
+        },
+        {
+            "key": "jwt_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "dossier_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "bordereau_id",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}

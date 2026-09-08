@@ -1,0 +1,709 @@
+{
+    "info": {
+        "name": "CoursSuprême - Notification API",
+        "description": "🔐 API Collection pour tester les endpoints Notification\n\n✅ RÔLE REQUIS: Greffier ou Greffier En Chef\n\nTous les endpoints Notification sont réservés exclusivement aux utilisateurs avec le rôle 'Greffier' ou 'Greffier En Chef' (administrateur).\n\nAutres rôles: PPCS, Rapporteur n'ont pas accès à ces endpoints.\n\nAuthentication: JWT Bearer Token\nMiddleware: auth:api + role.greffier",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Notification - CRUD",
+            "item": [
+                {
+                    "name": "01 - GET Toutes les notifications",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications?per_page=15",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications"],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Récupère toutes les notifications avec pagination. Inclut DossierPIL et Bordereaux associés"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Notification par ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "1"]
+                        },
+                        "description": "Récupère une notification spécifique par ID avec DossierPIL et Bordereaux"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - POST Créer une notification",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_notification\": \"NOT-2025-001\",\n  \"partie_concernee\": \"Ministère de la Justice\",\n  \"ordonnance_ou_arret\": \"Ordonnance du 15 janvier 2025\",\n  \"adresse\": \"123 Rue de la Paix, Paris\",\n  \"url_fichier_notification\": \"/storage/notifications/not-001.pdf\",\n  \"statut_notification\": \"en_attente\",\n  \"dossier_pil_id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications"]
+                        },
+                        "description": "Crée une nouvelle notification associée à un DossierPIL. Le numero_notification doit être unique"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - PUT Mettre à jour une notification",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_notification\": \"NOT-2025-001-MODIFIED\",\n  \"partie_concernee\": \"Ministère de la Justice (Modifié)\",\n  \"ordonnance_ou_arret\": \"Ordonnance du 15 janvier 2025 (Modifiée)\",\n  \"adresse\": \"456 Avenue de la Paix, Paris\",\n  \"url_fichier_notification\": \"/storage/notifications/not-001-v2.pdf\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "1"]
+                        },
+                        "description": "Met à jour les informations d'une notification existante"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - PATCH Changer le statut",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"statut_notification\": \"envoyee\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/1/statut",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "1", "statut"]
+                        },
+                        "description": "Change le statut d'une notification. Statuts valides: en_attente, envoyee, recue, rejetee"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "06 - DELETE Supprimer une notification",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "1"]
+                        },
+                        "description": "Supprime une notification (Admin seulement)"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Notification - Recherche & Filtrage",
+            "item": [
+                {
+                    "name": "01 - GET Notifications par DossierPIL",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers/1/notifications",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers", "1", "notifications"]
+                        },
+                        "description": "Récupère toutes les notifications associées à un DossierPIL spécifique (remplacer 1 par le DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - GET Rechercher par Numéro ou Partie",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/search?query=NOT-2025&per_page=10",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "search"],
+                            "query": [
+                                {
+                                    "key": "query",
+                                    "value": "NOT-2025"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Recherche les notifications par numéro ou partie concernée (cherche dans numero_notification et partie_concernee)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - GET Filtrer par Statut",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/statut/envoyee?per_page=15",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "notifications",
+                                "statut",
+                                "envoyee"
+                            ],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Filtre les notifications par statut. Statuts: en_attente, envoyee, recue, rejetee"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - GET Filtrer par Statut (en_attente)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/statut/en_attente?per_page=15",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "notifications",
+                                "statut",
+                                "en_attente"
+                            ],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Filtre les notifications en attente d'envoi"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Notification - Bordereaux",
+            "item": [
+                {
+                    "name": "01 - POST Associer des Bordereaux",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"bordereau_ids\": [1, 2, 3]\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/1/bordereaux",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "1", "bordereaux"]
+                        },
+                        "description": "Associe des bordereaux à une notification (remplace les associations existantes)"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Notification - Statistiques",
+            "item": [
+                {
+                    "name": "01 - GET Statistiques par Statut",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/stats",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "stats"]
+                        },
+                        "description": "Récupère les statistiques des notifications par statut (total, en_attente, envoyee, recue, rejetee)"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "📋 DOCUMENTATION - Statuts & Structures",
+            "item": [
+                {
+                    "name": "01 - Statuts Valides",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "1"]
+                        },
+                        "description": "STATUTS VALIDES:\n✅ en_attente    - En attente d'envoi\n✅ envoyee      - Notification envoyée\n✅ recue        - Notification reçue\n✅ rejetee      - Notification rejetée\n\nUSAGE:\n- Créer: Statut par défaut \"en_attente\"\n- PATCH: Changer le statut avec /api/notifications/{id}/statut"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Exemple Réponse Complète",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/1",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "1"]
+                        },
+                        "description": "EXEMPLE RÉPONSE:\n{\n  \"id\": 1,\n  \"numero_notification\": \"NOT-2025-001\",\n  \"partie_concernee\": \"Ministère de la Justice\",\n  \"ordonnance_ou_arret\": \"Ordonnance du 15 janvier 2025\",\n  \"adresse\": \"123 Rue de la Paix, Paris\",\n  \"url_fichier_notification\": \"/storage/notifications/not-001.pdf\",\n  \"statut_notification\": \"envoyee\",\n  \"dossier_pil_id\": 1,\n  \"created_at\": \"2025-01-23T10:00:00Z\",\n  \"updated_at\": \"2025-01-23T10:00:00Z\",\n  \n  \"dossierPIL\": {\n    \"id\": 1,\n    \"numero_dossier_pil\": \"PIL-2025-001\",\n    ... (all 6 complements included)\n  },\n  \n  \"bordereaux\": [\n    {\n      \"id\": 1,\n      \"numero_bordereau\": \"BORD-001\",\n      ...\n    }\n  ]\n}"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Attributs Searchables",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/search?query=test",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "search"]
+                        },
+                        "description": "ATTRIBUTS SEARCHABLES:\nNOTIFICATION:\n- numero_notification\n- partie_concernee\n\nExemples:\nquery=NOT-2025      → Cherche dans numero_notification\nquery=Ministère     → Cherche dans partie_concernee\nquery=Paris         → Cherche dans partie_concernee ou adresse"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "🧪 TEST - Workflow Complet",
+            "item": [
+                {
+                    "name": "01 - ÉTAPE 1: Créer un DossierPIL",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_dossier_pil\": \"PIL-TEST-NOT-2025\",\n  \"demandeur\": \"Test Notification\",\n  \"nom_defendeurs\": \"Défendeur Test\",\n  \"domicile_defendeurs\": \"Paris, France\",\n  \"decision_attaquee\": \"Jugement Test\",\n  \"juridiction_provenance\": \"Tribunal Test\",\n  \"observation\": \"Dossier de test pour notifications\",\n  \"est_enroller\": false\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers-pil",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers-pil"]
+                        },
+                        "description": "Crée un nouveau DossierPIL pour la démonstration. Note: ID retourné à utiliser à l'étape 2"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - ÉTAPE 2: Ajouter une Notification au Dossier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_notification\": \"NOT-TEST-2025-001\",\n  \"partie_concernee\": \"Cour d'Appel de Paris\",\n  \"ordonnance_ou_arret\": \"Ordonnance du 20 janvier 2025\",\n  \"adresse\": \"123 Rue de la Justice, Paris\",\n  \"url_fichier_notification\": \"/storage/notifications/not-test-001.pdf\",\n  \"statut_notification\": \"en_attente\",\n  \"dossier_pil_id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications"]
+                        },
+                        "description": "Ajoute une notification au DossierPIL créé à l'étape 1. Remplacer dossier_pil_id par le bon ID"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - ÉTAPE 3: Récupérer les Notifications du Dossier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/dossiers/1/notifications",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "dossiers", "1", "notifications"]
+                        },
+                        "description": "Récupère toutes les notifications du DossierPIL (remplacer 1 par le DossierPIL ID)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - ÉTAPE 4: Changer le Statut à 'envoyee'",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"statut_notification\": \"envoyee\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/1/statut",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "1", "statut"]
+                        },
+                        "description": "Marque la notification comme envoyée"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - ÉTAPE 5: Ajouter une 2e Notification",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numero_notification\": \"NOT-TEST-2025-002\",\n  \"partie_concernee\": \"Procureur de la République\",\n  \"ordonnance_ou_arret\": \"Ordonnance du 21 janvier 2025\",\n  \"adresse\": \"456 Avenue de la Justice, Paris\",\n  \"url_fichier_notification\": \"/storage/notifications/not-test-002.pdf\",\n  \"statut_notification\": \"recue\",\n  \"dossier_pil_id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications"]
+                        },
+                        "description": "Ajoute une 2e notification au même dossier avec statut 'recue'"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "06 - ÉTAPE 6: Vérifier les Statistiques",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/stats",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["api", "notifications", "stats"]
+                        },
+                        "description": "Vérifier que les statistiques sont correctement calculées"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "07 - ÉTAPE 7: Filtrer par Statut",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/api/notifications/statut/envoyee",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": [
+                                "api",
+                                "notifications",
+                                "statut",
+                                "envoyee"
+                            ]
+                        },
+                        "description": "Vérifier que le filtrage par statut fonctionne correctement"
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000"
+        },
+        {
+            "key": "jwt_token",
+            "value": "your_jwt_token_here",
+            "type": "string"
+        }
+    ]
+}

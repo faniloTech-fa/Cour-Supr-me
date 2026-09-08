@@ -1,0 +1,62 @@
+.greffier-en-chef-dashboard {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.greffier-en-chef-dashboard h1 {
+  color: #333;
+  margin-bottom: 1rem;
+  font-size: 2rem;
+}
+
+.greffier-en-chef-dashboard p {
+  color: #666;
+  margin-bottom: 2rem;
+  font-size: 1rem;
+}
+
+.dashboard-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.tab-content {
+  background: #f9f9f9;
+  border-left: 4px solid #764ba2;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease;
+}
+
+.tab-content:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.tab-content h2 {
+  color: #764ba2;
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+}
+
+.tab-content p {
+  color: #666;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .greffier-en-chef-dashboard {
+    padding: 1rem;
+  }
+
+  .greffier-en-chef-dashboard h1 {
+    font-size: 1.5rem;
+  }
+
+  .dashboard-tabs {
+    grid-template-columns: 1fr;
+  }
+}

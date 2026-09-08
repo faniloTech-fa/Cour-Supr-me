@@ -1,0 +1,123 @@
+.admin-container {
+  padding: 2rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.admin-container h2 {
+  color: #333;
+  margin-bottom: 2rem;
+  font-size: 1.5rem;
+}
+
+.admin-list {
+  overflow-x: auto;
+  margin-bottom: 2rem;
+}
+
+.admins-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admins-table thead {
+  background-color: #f5f5f5;
+  border-bottom: 2px solid #ddd;
+}
+
+.admins-table th {
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+}
+
+.admins-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid #eee;
+}
+
+.admins-table tbody tr:hover {
+  background-color: #f9f9f9;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.badge-greffier {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.badge-greffier\ en\ chef {
+  background-color: #f3e5f5;
+  color: #6a1b9a;
+}
+
+.badge-ppcs {
+  background-color: #fff3e0;
+  color: #e65100;
+}
+
+.badge-rapporteur {
+  background-color: #f1f8e9;
+  color: #558b2f;
+}
+
+.btn-remove-admin {
+  padding: 0.5rem 1rem;
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-remove-admin:hover {
+  background-color: #c0392b;
+}
+
+.promote-section {
+  background: #f9f9f9;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border-left: 4px solid #2ecc71;
+}
+
+.promote-section h3 {
+  color: #333;
+  margin: 0 0 0.5rem 0;
+}
+
+.promote-section p {
+  color: #666;
+  margin: 0 0 1rem 0;
+}
+
+.btn-select-user {
+  padding: 0.75rem 1.5rem;
+  background-color: #2ecc71;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s;
+}
+
+.btn-select-user:hover {
+  background-color: #27ae60;
+}
+
+.loading {
+  padding: 2rem;
+  text-align: center;
+  color: #4a90e2;
+}
